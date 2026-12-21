@@ -1,43 +1,45 @@
 # NEON FRONTIER
 
-An original Android-first open-world 3D vehicle simulator. Built with Unity 6 LTS + URP.
+An original Android-first open-world 3D vehicle simulator built with Unity 6 LTS + URP.
 
-> This repository is the starter source and prototype scripts. It is not yet a complete Unity project, tested APK, or finished open world.
+**Official direction: Hybrid cloud game.** The simulation and rendering run locally on Android for responsive driving. Cloud services provide player identity, synchronized progression, garage inventory, missions, leaderboards and (in a later phase) authoritative multiplayer sessions.
 
-## Prototype scope
-- Rigidbody vehicle controller with four WheelColliders
-- Keyboard/editor input and touch-button input interface
-- Follow camera
-- Basic checkpoint scoring
-- Original fictional vehicle classes: Titan 4x4, Vex GT, Phantom Buggy, Solaris X
+> Repository status: this is a source scaffold and prototype. It is not yet a complete Unity project, compiled Android APK, deployed cloud backend, or finished open world. Unity and Android builds must be compiled and device-tested before they are described as working releases.
 
-## Unity setup
-1. Install Unity 6 LTS with **Android Build Support**, SDK, NDK and OpenJDK.
-2. Create a new **3D (URP)** project named NeonFrontier.
-3. Copy `Game/Assets/NeonFrontier` into the new project's `Assets` folder.
-4. Create a vehicle root with a Rigidbody, chassis collider, four WheelColliders and four wheel visual transforms.
-5. Add `VehicleInput` and `VehicleController` to the vehicle root; assign the four wheel colliders and visual transforms in the Inspector.
-6. Add `VehicleChaseCamera` to the camera and assign the vehicle target.
-7. Press Play and test using WASD / arrow keys and Space for handbrake.
+## Product pillars
+- Responsive local vehicle physics and touch controls.
+- Original fictional vehicles: Titan 4x4, Vex GT, Phantom Buggy and Solaris X.
+- Open-world driving and progression.
+- Cloud-connected player profile, garage, progression and mission data.
+- Graceful offline play with queued synchronization where safe.
+- Multiplayer is a later milestone, not a prerequisite for the first playable build.
 
-## Important WheelCollider setup
-- Put each WheelCollider at the corresponding wheel hub position.
-- Set a sensible radius (for example 0.35 m) and suspension distance (for example 0.2 m).
-- Ensure the chassis collider does not intersect the ground at spawn.
-- Assign the vehicle Rigidbody to all four WheelColliders.
-- Tune mass, center of mass, motor torque, braking and steering for your model.
+## Architecture
+- **Client:** Unity 6 LTS + URP; Android-first; local Rigidbody/WheelCollider simulation.
+- **Cloud backend:** PlayFab is the selected candidate for player identity, player data, inventory/progression and server-side functions. No live PlayFab environment is configured yet.
+- **Online transport:** Unity Netcode for GameObjects + Unity Transport is the planned Unity networking stack for a later server-authoritative multiplayer milestone.
+- **Persistence:** local versioned save/cache first; cloud sync when authenticated and online. Conflict policy and server validation are documented in [Cloud Backend Plan](Documentation/Cloud-Backend-Plan.md).
+- **Security:** never ship service secrets, admin keys or privileged credentials in the client.
 
-## Mobile controls
-Use Unity UI buttons with pointer down/up events calling `MobileVehicleInput.SetThrottle`, `SetBrake`, `SetLeft`, `SetRight` and `SetHandbrake`. Keep the input component on the vehicle root.
+See [System Architecture](Documentation/Architecture.md), [Development Roadmap](Documentation/Development-Roadmap.md), and [QA Checklist](Documentation/QA-Checklist.md).
 
-## Status
-Initial source scaffold committed. Runtime behavior has **not** been tested in Unity or on an Android device yet. See [QA checklist](Documentation/QA-Checklist.md).
+## Prototype setup
+1. Install Unity 6 LTS with Android Build Support (SDK, NDK and OpenJDK).
+2. Create a new 3D (URP) project named NeonFrontier.
+3. Copy Game/Assets/NeonFrontier into the project's Assets folder.
+4. Follow [Prototype Scene Setup](Documentation/Prototype-Scene-Setup.md) and [Android First Drive Test](Documentation/Android-First-Drive-Test.md).
+5. Test the vehicle on device; do not treat the standalone browser driving demo as the Unity 3D build.
 
-## Roadmap
-1. Assemble and validate the first drivable vehicle.
-2. Add touch UI and Android device testing.
-3. Add garage and selectable original vehicles.
-4. Build a streamed open-world environment.
-5. Add checkpoints, traffic, weather, audio and optimization.
+## Development status
+- [x] Repository scaffold and vehicle prototype source committed.
+- [x] Standalone 2D browser driving test added (not the 3D Unity game).
+- [x] Hybrid-cloud architecture and implementation roadmap documented.
+- [ ] Complete Unity project metadata/package setup and compile validation.
+- [ ] Verify 4WD Titan drivetrain, input routing, physics and touch UI in Unity.
+- [ ] Android device build and performance baseline.
+- [ ] PlayFab development environment and client integration.
+- [ ] Local-first save and cloud synchronization.
+- [ ] Multiplayer and live operations after the single-player foundation is stable.
 
-All vehicle names, tuning values, models, textures, sounds and environments should be original or properly licensed. Do not extract proprietary PUBG Mobile assets.
+## IP and asset policy
+All vehicle names, tuning values, models, textures, sounds, UI and environments must be original or properly licensed. PUBG Mobile is an inspiration reference only. Do not extract, copy or redistribute its proprietary assets or game files.
