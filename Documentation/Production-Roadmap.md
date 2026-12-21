@@ -3,12 +3,20 @@
 ## Product rule
 The initial release is an offline-first, single-player Android game. Internet, sign-in, cloud services and multiplayer are not required for launching, playing, unlocking content or saving progress. Local device storage is the primary save source. Optional Google cloud backup is a later, non-blocking feature.
 
+## Experience direction
+- Phone gameplay is **landscape-only** (landscape left/right); no portrait gameplay mode.
+- Target a grounded, responsive mobile vehicle-driving experience comparable in broad feel to PUBG Mobile's driving, without copying its assets, code, maps, proprietary data or exact tuning.
+- Physics, not scripted animation, must drive acceleration, steering, braking, suspension, tire grip, traction loss and collisions.
+- Keep focus on driving; avoid unnecessary character/cinematic/decorative animation. Mechanical vehicle movement remains physics-driven.
+- Original IP only: vehicles, art, world, sound and interface are designed for NEON FRONTIER.
+
 ## Quality pillars
-1. **High-definition vehicles:** original detailed models, PBR materials and sharp textures with correct filtering, mipmaps and platform compression.
-2. **Expansive open world:** wide realistic-feeling highways, connected regional roads, off-road routes, varied landscapes and streamed world regions.
-3. **Custom mobile controls:** moveable and resizable touch buttons with edit mode, reset, opacity and locally saved layouts.
-4. **Performance transparency:** compact FPS counter in the top HUD, plus proper frame-time, memory and thermal profiling.
-5. **Offline reliability:** local gameplay and local saves always work without an account or internet.
+1. **Driving feel:** believable vehicle weight, stable chase camera, responsive input, convincing suspension, grip and braking.
+2. **High-definition vehicles:** original detailed models, PBR materials and sharp textures with correct filtering, mipmaps and platform compression.
+3. **Expansive open world:** wide realistic-feeling highways, connected regional roads, off-road routes, varied landscapes and streamed world regions.
+4. **Custom mobile controls:** moveable and resizable touch buttons with edit mode, reset, opacity and locally saved layouts.
+5. **Performance transparency:** compact FPS counter in the top HUD, plus proper frame-time, memory and thermal profiling.
+6. **Offline reliability:** local gameplay and local saves always work without an account or internet.
 
 ## Milestone A — Local drivable vertical slice
 - [x] Repository structure and vehicle physics source foundation.
@@ -17,8 +25,10 @@ The initial release is an offline-first, single-player Android game. Internet, s
 - [x] Original four-vehicle Blender blockout generator.
 - [x] Art import and world-build documentation foundation.
 - [ ] Create a complete Unity 6 LTS project structure (Packages manifest and ProjectSettings).
+- [ ] Set Android player orientation to landscape left/right and verify no portrait gameplay layout.
 - [ ] Import into Unity 6 LTS and resolve compile errors.
 - [ ] Verify throttle, braking, reverse, steering, suspension and camera on desktop.
+- [ ] Tune steering response, tire friction, braking, drivetrain and suspension for each archetype.
 - [ ] Verify touch controls and performance on Android hardware.
 - [ ] Tune four archetypes independently and create prefabs.
 
@@ -29,7 +39,8 @@ The initial release is an offline-first, single-player Android game. Internet, s
 - [ ] Implement graphics quality tiers and a player-facing quality selector.
 - [ ] Add compact top-bar FPS counter with development/player visibility settings.
 - [ ] Implement touch-control edit mode: drag, resize, opacity, reset and local layout persistence.
-- [ ] Add HUD: speed, gear/direction, objective, pause and performance indicator.
+- [ ] Add landscape HUD: speed, gear/direction, objective, pause and performance indicator.
+- [ ] Validate the driving feel with a repeatable route and consistent input/physics measurements.
 
 ## Milestone C — Open-world driving environment
 - [ ] Build a polished first district as the vertical slice, not as the final world.
@@ -49,12 +60,11 @@ The initial release is an offline-first, single-player Android game. Internet, s
 - [ ] Verify full gameplay and save/load in airplane mode.
 
 ## Milestone E — Android release candidate
-- [ ] Landscape UI layout and safe-area support.
 - [ ] Profile quality tiers on low-, mid- and high-tier devices.
 - [ ] Measure FPS, frame time, CPU/GPU, memory, loading, battery and thermal throttling.
 - [ ] Android ARM64 IL2CPP build, signed test APK and crash reporting.
 - [ ] Device QA matrix, accessibility and privacy review.
-- [ ] Verify app pause/resume, low-storage behavior and interrupted-save recovery.
+- [ ] Verify landscape orientation lock, app pause/resume, low-storage behavior and interrupted-save recovery.
 
 ## Milestone F — Optional Google integration
 - [ ] Verify current supported Google Play Games Services cloud-save capability and Unity SDK.
