@@ -2,6 +2,8 @@ using UnityEngine;
 
 namespace NeonFrontier.Vehicle
 {
+    public enum VehicleDriveMode { FrontWheelDrive, RearWheelDrive, AllWheelDrive }
+
     [RequireComponent(typeof(Rigidbody))]
     public class VehicleController : MonoBehaviour
     {
@@ -12,6 +14,7 @@ namespace NeonFrontier.Vehicle
         [Header("Wheel Visuals")]
         [SerializeField] private Transform frontLeftVisual, frontRightVisual, rearLeftVisual, rearRightVisual;
         [Header("Prototype tuning")]
+        [SerializeField] private VehicleDriveMode driveMode = VehicleDriveMode.RearWheelDrive;
         [SerializeField] private float motorTorque = 1800f;
         [SerializeField] private float brakeTorque = 3200f;
         [SerializeField] private float handbrakeTorque = 5000f;
@@ -30,7 +33,6 @@ namespace NeonFrontier.Vehicle
             vehicleInput = inputSource as IVehicleInput;
         }
 
-        // Runtime scene builder and Inspector workflows both use this setup method.
         public void Configure(MonoBehaviour input, WheelCollider fl, WheelCollider fr,
             WheelCollider rl, WheelCollider rr, Transform flVisual, Transform frVisual,
             Transform rlVisual, Transform rrVisual)
@@ -42,6 +44,22 @@ namespace NeonFrontier.Vehicle
             rearLeftVisual = rlVisual; rearRightVisual = rrVisual;
         }
 
+        public void ApplyProfile(VehicleTuningProfile profile)
+        {
+            if (profile == null) return;
+            driveMode = profile.driveMode;
+            motorTorque = profile.motorTorque;
+            brakeTorque = profile.brakeTorque;
+            handbrakeTorque = profile.handbrakeTorque;
+            maxSteerAngle = profile.maxSteerAngle;
+            steeringAtSpeedFactor = profile.steeringAtSpeedFactor;
+            downforce = profile.downforce;
+            centerOfMassOffset = profile.centerOfMassOffset;
+            if (body != null) body.centerOfMass = centerOfMassOffset;
+        }
+
+        public void SetDriveMode(VehicleDriveMode mode) => driveMode = mode;
+
         private void FixedUpdate()
         {
             if (vehicleInput == null || !WheelsAssigned()) return;
@@ -52,10 +70,15 @@ namespace NeonFrontier.Vehicle
             frontLeft.steerAngle = vehicleInput.Steering * steerLimit;
             frontRight.steerAngle = vehicleInput.Steering * steerLimit;
 
-            // Negative throttle is reverse. Input implementations prevent instant direction changes.
             float torque = vehicleInput.Throttle * motorTorque;
-            rearLeft.motorTorque = torque;
-            rearRight.motorTorque = torque;
+            float frontTorque = driveMode == VehicleDriveMode.FrontWheelDrive ? torque :
+                driveMode == VehicleDriveMode.AllWheelDrive ? torque * 0.5f : 0f;
+            float rearTorque = driveMode == VehicleDriveMode.RearWheelDrive ? torque :
+                driveMode == VehicleDriveMode.AllWheelDrive ? torque * 0.5f : 0f;
+            frontLeft.motorTorque = frontTorque;
+            frontRight.motorTorque = frontTorque;
+            rearLeft.motorTorque = rearTorque;
+            rearRight.motorTorque = rearTorque;
 
             float serviceBrake = vehicleInput.Brake * brakeTorque;
             float parkBrake = vehicleInput.Handbrake ? handbrakeTorque : 0f;
