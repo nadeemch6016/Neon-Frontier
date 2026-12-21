@@ -4,6 +4,8 @@
 
 NEON FRONTIER should feel like a premium vehicle-driving game on Android: detailed, sharp vehicles, convincing road materials and a spacious connected world. The aim is high-definition presentation without visible blur, while maintaining stable performance across a range of supported devices.
 
+**All phone gameplay is landscape-only.** The UI, camera framing, touch layout and safe areas must be designed for landscape left/right; portrait gameplay is not a supported mode. The driving experience should prioritize direct vehicle control and believable physics over decorative animation.
+
 These are product requirements and acceptance criteria, not claims that the current greybox prototype already meets them.
 
 ## 1. High-definition vehicle presentation
@@ -72,8 +74,8 @@ The mobile HUD must support player customization:
 - Resize buttons using an explicit size control or resize handles.
 - Adjust button opacity.
 - Reset to default layout.
-- Save/load layout locally, with independent layouts per supported aspect/orientation if necessary.
-- Keep safe-area margins and minimum touch target sizes.
+- Save/load layout locally, with independent layouts per supported landscape aspect ratio if necessary.
+- Keep landscape safe-area margins and minimum touch target sizes.
 - Prevent controls from overlapping essential HUD information.
 - Provide a visible exit/save action in edit mode.
 - Keep all control customization available offline.
@@ -95,8 +97,9 @@ A milestone is not complete until:
 - Players can enter control edit mode, move and resize buttons, adjust opacity, save, relaunch and recover the layout.
 - Reset-to-default works.
 - Controls remain usable across supported landscape aspect ratios and safe areas.
+- Portrait orientation is excluded from the supported phone gameplay layouts.
 - Performance is measured on actual Android devices; visual quality is not declared complete based only on Editor screenshots.
 
 ## Current prototype gap
 
-The current scene builder creates primitive chassis/wheels and six fixed-position touch buttons. It does not yet contain production HD vehicle art, a large open world, an FPS top bar or draggable/resizable control editing. Those are planned development tasks, not completed features.
+The current scene builder creates primitive chassis/wheels and six fixed-position touch buttons. It does not yet contain production HD vehicle art, a large open world, an FPS top bar or draggable/resizable control editing. Landscape-only orientation and full driving-feel validation also remain to be implemented and tested.
