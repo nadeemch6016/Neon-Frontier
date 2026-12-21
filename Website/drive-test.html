@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07111b">
+<title>NEON FRONTIER — Drive Test</title>
+<style>
+:root{color-scheme:dark;--cyan:#35e5f2;--pink:#ff4b9a;--panel:rgba(4,14,25,.82)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111b;font-family:system-ui,Arial;color:#eafaff;touch-action:none}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;inset:0;pointer-events:none;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.brand,.speed,.hint{background:var(--panel);border:1px solid rgba(53,229,242,.25);backdrop-filter:blur(8px);border-radius:13px;padding:10px 13px;box-shadow:0 8px 28px #0005}
+.brand strong{letter-spacing:2px;color:var(--cyan);font-size:14px}.brand small{display:block;color:#91aab7;font-size:10px;letter-spacing:1.5px;margin-top:3px}
+.speed{text-align:right;min-width:100px}.speed b{font-size:28px;line-height:1;color:white;font-variant-numeric:tabular-nums}.speed small{display:block;color:#91aab7;font-size:10px;letter-spacing:1px}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.hint{font-size:11px;color:#a9c2ce;max-width:260px}
+.controls{display:flex;align-items:flex-end;gap:9px;pointer-events:auto}
+.cluster{display:flex;gap:7px;align-items:flex-end}
+button{border:1px solid rgba(53,229,242,.38);background:rgba(4,18,31,.82);color:white;border-radius:14px;min-width:62px;height:62px;padding:7px;font-weight:750;font-size:11px;letter-spacing:.5px;box-shadow:0 5px 18px #0007;touch-action:none;user-select:none;-webkit-user-select:none}
+button.primary{background:rgba(0,126,145,.78);border-color:var(--cyan);height:76px;min-width:72px}
+button.pink{border-color:var(--pink);color:#ffc1dd}
+button:active,button.down{background:#16798a;transform:scale(.96)}
+#reset{pointer-events:auto;position:fixed;right:14px;top:92px;height:36px;min-width:74px;border-radius:10px}
+@media(max-width:650px){.hud{padding:9px}.brand{padding:8px 10px}.speed{padding:8px 10px}.speed b{font-size:23px}.controls{gap:5px}.cluster{gap:5px}button{min-width:52px;height:56px;font-size:9px;padding:5px}button.primary{min-width:59px;height:68px}.hint{max-width:140px;font-size:9px}.bottom{align-items:flex-end}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="NEON FRONTIER driving test"></canvas>
+<div class="hud">
+ <div class="top">
+  <div class="brand"><strong>NEON FRONTIER</strong><small>VEHICLE CONTROL TEST · ALPHA 0.1</small></div>
+  <div class="speed"><b id="speed">000</b><small>KM/H</small></div>
+ </div>
+ <div class="bottom">
+  <div class="hint" id="status">READY · Hold DRIVE to accelerate. Turn with LEFT / RIGHT.</div>
+  <div class="controls">
+   <div class="cluster">
+    <button data-control="left">◀<br>LEFT</button>
+    <button data-control="right">▶<br>RIGHT</button>
+   </div>
+   <div class="cluster">
+    <button data-control="brake">BRAKE</button>
+    <button data-control="reverse">REVERSE</button>
+    <button class="primary" data-control="drive">DRIVE</button>
+    <button class="pink" data-control="handbrake">HANDBRAKE</button>
+   </div>
+  </div>
+ </div>
+</div>
+<button id="reset">RESET CAR</button>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const speedEl=document.getElementById('speed'),statusEl=document.getElementById('status');
+let W=0,H=0,dpr=1,last=0,roadOffset=0;
+const keys={left:false,right:false,drive:false,brake:false,reverse:false,handbrake:false};
+const car={x:0,y:0,angle:0,speed:0};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);car.x=clamp(car.x,-W*.23,W*.23);car.y=H*.72}
+addEventListener('resize',resize);resize();
+function setControl(name,value){keys[name]=value;const b=document.querySelector('[data-control="'+name+'"]');if(b)b.classList.toggle('down',value)}
+document.querySelectorAll('[data-control]').forEach(b=>{
+ const name=b.dataset.control;
+ b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);setControl(name,true)});
+ for(const ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,e=>{e.preventDefault();setControl(name,false)});
+});
+addEventListener('keydown',e=>{const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'drive',KeyW:'drive',ArrowDown:'brake',KeyS:'brake',Space:'handbrake',KeyR:'reverse'};const k=map[e.code];if(k){e.preventDefault();setControl(k,true)}});
+addEventListener('keyup',e=>{const map={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'drive',KeyW:'drive',ArrowDown:'brake',KeyS:'brake',Space:'handbrake',KeyR:'reverse'};if(map[e.code])setControl(map[e.code],false)});
+function reset(){car.x=0;car.speed=0;car.angle=0;Object.keys(keys).forEach(k=>setControl(k,false));statusEl.textContent='RESET · Vehicle returned to the start.'}
+document.getElementById('reset').addEventListener('click',reset);
+function update(dt){
+ const accel=keys.drive?175:0,rev=keys.reverse?-95:0;
+ if(accel||rev)car.speed+= (accel+rev)*dt;
+ else car.speed*=Math.pow(.985,dt*60);
+ if(keys.brake)car.speed*=Math.pow(.91,dt*60);
+ if(keys.handbrake)car.speed*=Math.pow(.94,dt*60);
+ car.speed=clamp(car.speed,-45,190);
+ const steer=(keys.right?1:0)-(keys.left?1:0);
+ const steerFactor=clamp(Math.abs(car.speed)/35,.18,1);
+ car.angle+=steer*steerFactor*(keys.handbrake?2.8:1.85)*dt*Math.sign(car.speed||1);
+ car.x+=Math.sin(car.angle)*car.speed*dt*1.15;
+ car.x=clamp(car.x,-W*.29,W*.29);
+ roadOffset=(roadOffset+car.speed*dt*1.6)%90;
+ speedEl.textContent=String(Math.round(Math.abs(car.speed))).padStart(3,'0');
+ if(Math.abs(car.x)>W*.20)statusEl.textContent='WARNING · You are leaving the road. Steer back!';
+ else if(keys.handbrake)statusEl.textContent='HANDBRAKE · Rear slide simulation active.';
+ else if(car.speed>3)statusEl.textContent='DRIVING · Steering and throttle are active.';
+ else statusEl.textContent='READY · Hold DRIVE to accelerate. Turn with LEFT / RIGHT.';
+}
+function drawRoad(){
+ ctx.fillStyle='#0a201f';ctx.fillRect(0,0,W,H);
+ // subtle terrain grid
+ ctx.strokeStyle='rgba(68,178,146,.12)';ctx.lineWidth=1;
+ for(let y=-80+(roadOffset%80);y<H+80;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ const rw=Math.min(W*.78,620),left=(W-rw)/2;
+ ctx.fillStyle='#202a34';ctx.fillRect(left,0,rw,H);
+ ctx.fillStyle='#35414b';ctx.fillRect(left-8,0,8,H);ctx.fillRect(left+rw,0,8,H);
+ ctx.fillStyle='#e6b94c';
+ for(let y=-90+(roadOffset%90);y<H+90;y+=90){ctx.fillRect(W/2-3,y,6,42)}
+ // edge reflectors
+ for(let y=-50+(roadOffset%70);y<H+70;y+=70){ctx.fillStyle='#31dce8';ctx.fillRect(left+13,y,4,16);ctx.fillStyle='#ff4b9a';ctx.fillRect(left+rw-17,y,4,16)}
+ // horizon glow
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(4,10,22,.3)');g.addColorStop(1,'rgba(0,0,0,.18)');ctx.fillStyle=g;ctx.fillRect(left,0,rw,H);
+}
+function drawCar(){
+ ctx.save();ctx.translate(W/2+car.x,H*.69);ctx.rotate(car.angle);
+ // shadow
+ ctx.fillStyle='#0009';ctx.beginPath();ctx.ellipse(4,8,24,43,0,0,Math.PI*2);ctx.fill();
+ // wheels
+ ctx.fillStyle='#05080c';[[-19,-26],[19,-26],[-19,26],[19,26]].forEach(([x,y])=>{ctx.fillRect(x-5,y-10,10,20)});
+ // body
+ const grad=ctx.createLinearGradient(-18,0,18,0);grad.addColorStop(0,'#08788b');grad.addColorStop(.5,'#43f1ed');grad.addColorStop(1,'#08788b');
+ ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(0,-43);ctx.quadraticCurveTo(16,-39,17,-22);ctx.lineTo(17,29);ctx.quadraticCurveTo(15,40,0,42);ctx.quadraticCurveTo(-15,40,-17,29);ctx.lineTo(-17,-22);ctx.quadraticCurveTo(-16,-39,0,-43);ctx.fill();
+ ctx.fillStyle='#102b40';ctx.beginPath();ctx.moveTo(-12,-20);ctx.lineTo(12,-20);ctx.lineTo(10,3);ctx.lineTo(-10,3);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#a9e9ed';ctx.fillRect(-12,-34,24,5);
+ ctx.fillStyle='#fff0b0';ctx.fillRect(-13,-40,7,4);ctx.fillRect(6,-40,7,4);
+ ctx.fillStyle='#ff4b9a';ctx.fillRect(-13,33,7,4);ctx.fillRect(6,33,7,4);
+ ctx.restore();
+}
+function frame(t){const dt=Math.min((t-last)/1000||0,.04);last=t;update(dt);drawRoad();drawCar();requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
