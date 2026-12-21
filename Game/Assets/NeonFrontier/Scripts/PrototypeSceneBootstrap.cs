@@ -74,7 +74,6 @@ namespace NeonFrontier
             chassis.transform.localPosition = new Vector3(0f, 0.38f, 0f);
             chassis.transform.localScale = new Vector3(1.8f, 0.62f, 3.8f);
             chassis.GetComponent<Renderer>().material = MakeMaterial(new Color(0.06f, 0.72f, 0.82f));
-            chassis.AddComponent<BoxCollider>();
 
             var input = car.AddComponent<MobileVehicleInput>();
             WheelCollider fl = MakeWheelCollider(car.transform, "WheelCollider FL", -0.78f, 1.22f);
