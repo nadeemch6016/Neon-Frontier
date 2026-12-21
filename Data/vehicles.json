@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "units": "Unity SI: metres, kilograms, newton-metres",
+  "vehicles": [
+    {"id":"titan_4x4","name":"Titan 4x4","class":"offroad_suv","drive":"AWD","massKg":1450,"motorTorqueNm":2400,"brakeTorqueNm":3600,"maxSteerDegrees":29,"steeringAtSpeedFactor":0.58,"downforce":28,"centerOfMassY":-0.52,"topSpeedTargetKph":145,"surfaceBias":"dirt"},
+    {"id":"vex_gt","name":"Vex GT","class":"sports_coupe","drive":"RWD","massKg":1320,"motorTorqueNm":2900,"brakeTorqueNm":3900,"maxSteerDegrees":31,"steeringAtSpeedFactor":0.48,"downforce":52,"centerOfMassY":-0.42,"topSpeedTargetKph":245,"surfaceBias":"asphalt"},
+    {"id":"phantom_buggy","name":"Phantom Buggy","class":"light_offroad","drive":"RWD","massKg":780,"motorTorqueNm":1450,"brakeTorqueNm":2300,"maxSteerDegrees":34,"steeringAtSpeedFactor":0.64,"downforce":18,"centerOfMassY":-0.38,"topSpeedTargetKph":125,"surfaceBias":"dirt"},
+    {"id":"solaris_x","name":"Solaris X","class":"supercar","drive":"AWD","massKg":1510,"motorTorqueNm":3600,"brakeTorqueNm":4600,"maxSteerDegrees":28,"steeringAtSpeedFactor":0.42,"downforce":88,"centerOfMassY":-0.48,"topSpeedTargetKph":320,"surfaceBias":"asphalt"}
+  ],
+  "note": "Fictional prototype targets for initial tuning only; not measured vehicle specifications. Tune against WheelCollider behaviour and device tests."
+}
