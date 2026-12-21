@@ -20,7 +20,6 @@ namespace NeonFrontier
             BuildCamera(car.transform);
 
             if (createMobileControls) BuildMobileUI(car.GetComponent<MobileVehicleInput>());
-            else if (createKeyboardInput) car.AddComponent<VehicleInput>();
 
             Debug.Log("NEON FRONTIER prototype scene created. Test throttle, steering, braking and reverse.");
         }
@@ -75,7 +74,9 @@ namespace NeonFrontier
             chassis.transform.localScale = new Vector3(1.8f, 0.62f, 3.8f);
             chassis.GetComponent<Renderer>().material = MakeMaterial(new Color(0.06f, 0.72f, 0.82f));
 
-            var input = car.AddComponent<MobileVehicleInput>();
+            MonoBehaviour input = createMobileControls
+                ? (MonoBehaviour)car.AddComponent<MobileVehicleInput>()
+                : car.AddComponent<VehicleInput>();
             WheelCollider fl = MakeWheelCollider(car.transform, "WheelCollider FL", -0.78f, 1.22f);
             WheelCollider fr = MakeWheelCollider(car.transform, "WheelCollider FR", 0.78f, 1.22f);
             WheelCollider rl = MakeWheelCollider(car.transform, "WheelCollider RL", -0.78f, -1.22f);
@@ -88,6 +89,7 @@ namespace NeonFrontier
 
             var controller = car.AddComponent<VehicleController>();
             controller.Configure(input, fl, fr, rl, rr, flv, frv, rlv, rrv);
+            controller.SetDriveMode(VehicleDriveMode.AllWheelDrive);
             return car;
         }
 
